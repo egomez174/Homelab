@@ -1,0 +1,46 @@
+# Traefik static configuration
+
+log:
+  level: INFO              # change to DEBUG if certificates fail
+
+api:
+  dashboard: true
+  insecure: true
+
+entryPoints:
+  websecure:
+    address: ":443"
+    http:
+      # Every router on this entrypoint gets TLS + a wildcard cert by default
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: "redacteddomain.dev"
+            sans:
+              - "*.redacteddomain.dev"
+      middlewares:
+        - security-headers@file
+
+providers:
+  docker:
+    exposedByDefault: false   # only containers with traefik.enable=true
+    network: proxy
+  file:
+    filename: /etc/traefik/dynamic.yml
+    watch: true
+
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: "redacted@myemailaddress.com"
+      storage: /letsencrypt/acme.json
+      # Uncomment for first test run to avoid Let's Encrypt rate limits,
+      # then comment out again and delete letsencrypt/acme.json:
+      # caServer: https://acme-staging-v02.api.letsencrypt.org/directory
+      dnsChallenge:
+        provider: porkbun
+        resolvers:
+          - "1.1.1.1:53"
+          - "8.8.8.8:53"
+        propagation:
+          delayBeforeChecks: 60s
