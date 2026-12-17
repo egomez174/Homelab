@@ -1,0 +1,26 @@
+services:
+  traefik:
+    image: traefik:v3
+    networks:
+      proxy:
+        ipv4_address: 172.30.0.2
+    container_name: traefik
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "443:443"          # only port that needs forwarding on your router
+      - "8090:8090"
+    env_file:
+      - .env               # PORKBUN_API_KEY / PORKBUN_SECRET_API_KEY
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./dynamic.yml:/etc/traefik/dynamic.yml:ro
+      - ./letsencrypt:/letsencrypt
+networks:
+  proxy:
+    name: proxy
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
