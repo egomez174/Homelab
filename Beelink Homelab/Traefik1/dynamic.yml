@@ -1,0 +1,18 @@
+# Traefik dynamic configuration (hardening)
+
+http:
+  middlewares:
+    security-headers:
+      headers:
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        contentTypeNosniff: true
+        customFrameOptionsValue: "SAMEORIGIN"
+        referrerPolicy: "same-origin"
+        browserXssFilter: true
+
+tls:
+  options:
+    default:
+      minVersion: VersionTLS12
+      sniStrict: true        # reject requests that don't match a real hostname
